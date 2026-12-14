@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investigating Declining Profitability in IO NIG. LTD. | Case Study</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#071426',
+                        secondary: '#102B50',
+                        accent: '#2563EB',
+                        cyan: '#22D3EE',
+                        ice: '#BAE6FD',
+                        light: '#F8FAFC',
+                        dark: '#071426'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        .nav-link {
+            transition: color 0.2s ease;
+        }
+        .nav-link:hover {
+            color: #63b3ed;
+        }
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        table {
+            border-collapse: collapse;
+        }
+        body {
+            scroll-behavior: smooth;
+        }
+        body {
+            position: relative;
+            isolation: isolate;
+            background: transparent !important;
+        }
+        body > header,
+        body > main,
+        body > footer {
+            position: relative;
+            z-index: 1;
+        }
+        body > nav {
+            z-index: 50;
+        }
+        .case-study-hero {
+            position: relative;
+            display: flex;
+            min-height: min(820px, 100svh);
+            align-items: center;
+            overflow: hidden;
+            background: transparent !important;
+        }
+        .case-study-hero__content {
+            width: 100%;
+            padding-top: 70px;
+            padding-bottom: 72px;
+            text-align: left;
+        }
+        .case-study-hero__eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            color: #ffe0ad;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+        }
+        .case-study-hero__eyebrow::before {
+            width: 32px;
+            height: 1px;
+            background: currentColor;
+            content: "";
+        }
+        .case-study-hero h1 {
+            max-width: min(58vw, 760px);
+            margin: 0 0 24px;
+            color: #fffaf3;
+            font-size: clamp(42px, 7vw, 88px);
+            font-weight: 700;
+            letter-spacing: -.055em;
+            line-height: .98;
+            text-wrap: balance;
+            text-shadow: 0 3px 28px rgba(47, 31, 43, .2);
+        }
+        .case-study-hero__summary {
+            max-width: 580px;
+            margin: 0 0 30px;
+            color: #fff0dd;
+            font-size: clamp(17px, 2vw, 22px);
+            line-height: 1.6;
+            text-shadow: 0 2px 18px rgba(47, 31, 43, .22);
+        }
+        .case-study-hero__presenter {
+            color: rgba(255, 246, 232, .84);
+            font-size: 14px;
+        }
+        .case-study-hero__presenter strong {
+            color: #fff;
+        }
+        .case-study-hero__scroll {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 50px;
+            color: #fff4e5;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+        .case-study-hero__scroll::after {
+            width: 42px;
+            height: 1px;
+            background: rgba(255, 244, 229, .75);
+            content: "";
+        }
+        @media (max-width: 640px) {
+            .case-study-hero { min-height: min(760px, 92svh); }
+            .case-study-hero__content { padding-top: clamp(200px, 33vh, 300px); padding-bottom: 54px; }
+            .case-study-hero h1 { max-width: 100%; font-size: clamp(43px, 12vw, 68px); }
+            .case-study-hero__scroll { margin-top: 36px; }
+        }
+        .dashboard-card {
+            min-width: 0;
+            box-shadow: 0 12px 32px -18px rgba(15, 35, 67, 0.3);
+        }
+        .chart-wrap {
+            position: relative;
+            max-width: 100%;
+            min-width: 0;
+            height: 280px;
+        }
+        .chart-wrap canvas {
+            max-width: 100%;
+        }
+        @media (max-width: 640px) {
+            .chart-wrap {
+                height: 240px;
+            }
+        }
+    </style>
+    <style>
+        :root {
+            color-scheme: dark;
+            --midnight: #071426;
+            --royal: #102B50;
+            --electric: #2563EB;
+            --cyan: #22D3EE;
+            --ice: #BAE6FD;
+            --white: #F8FAFC;
+        }
+        html { scroll-padding-top: 104px; }
+        body {
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: var(--midnight) !important;
+            color: #dce9f8;
+            font-family: Manrope, Inter, ui-sans-serif, system-ui, sans-serif;
+            line-height: 1.65;
+        }
+        body::before {
+            position: fixed;
+            z-index: -1;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 12% 9%, rgba(37, 99, 235, .2), transparent 34%),
+                radial-gradient(ellipse at 88% 30%, rgba(34, 211, 238, .1), transparent 28%),
+                radial-gradient(ellipse at 48% 85%, rgba(16, 43, 80, .54), transparent 45%),
+                linear-gradient(145deg, #071426, #091b34 56%, #071426);
+            content: "";
+            pointer-events: none;
+        }
+        body > header, body > main, body > footer { position: relative; z-index: 1; }
+        body > nav {
+            z-index: 50;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 10px 12px;
+        }
+        body > nav > div {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 12px 18px !important;
+            border: 1px solid rgba(186, 230, 253, .17);
+            border-radius: 20px;
+            background: rgba(7, 20, 38, .78);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, .24), inset 0 1px rgba(255,255,255,.07);
+            backdrop-filter: blur(22px) saturate(155%);
+            -webkit-backdrop-filter: blur(22px) saturate(155%);
+        }
+        body > nav > div > div:first-child {
+            color: #f8fafc;
+            font-size: 13px;
+            letter-spacing: .015em;
+        }
+        .nav-link {
+            position: relative;
+            padding: 5px 0;
+            color: #c5d5e8 !important;
+            font-size: 11px;
+            font-weight: 600;
+            transition: color .22s ease;
+        }
+        .nav-link::after {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--electric), var(--cyan));
+            content: "";
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .24s ease;
+        }
+        .nav-link:hover, .nav-link[aria-current="location"] { color: #fff !important; }
+        .nav-link:hover::after, .nav-link[aria-current="location"]::after { transform: scaleX(1); }
+        a:focus-visible, input:focus-visible {
+            outline: 3px solid var(--cyan);
+            outline-offset: 4px;
+        }
+        .case-study-hero {
+            min-height: min(820px, 100svh);
+            border-bottom: 1px solid rgba(186, 230, 253, .14);
+            background:
+                radial-gradient(ellipse at 78% 45%, rgba(37,99,235,.26), transparent 32%),
+                radial-gradient(ellipse at 90% 12%, rgba(34,211,238,.15), transparent 28%),
+                linear-gradient(128deg, #071426 4%, #102B50 58%, #0a2141 100%) !important;
+        }
+        .case-study-hero::before, .case-study-hero::after {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            content: "";
+        }
+        .case-study-hero::before {
+            background:
+                radial-gradient(circle at 78% 43%, rgba(34,211,238,.13), transparent 17%),
+                radial-gradient(circle at 79% 44%, rgba(37,99,235,.18), transparent 34%);
+            animation: hero-glow-drift 14s ease-in-out infinite alternate;
+        }
+        .case-study-hero::after {
+            background-image: linear-gradient(rgba(186,230,253,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(186,230,253,.035) 1px, transparent 1px);
+            background-size: 64px 64px;
+            mask-image: linear-gradient(90deg, transparent 2%, #000 65%, transparent);
+            opacity: .42;
+        }
+        .case-study-hero__layout {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            width: min(1280px, 100%);
+            grid-template-columns: minmax(0, 1.35fr) minmax(320px, .65fr);
+            align-items: center;
+            gap: clamp(32px, 3.5vw, 52px);
+            padding-top: 112px;
+            padding-bottom: 64px;
+        }
+        .case-study-hero__content {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+        }
+        .case-study-hero__eyebrow {
+            color: var(--cyan);
+            font-size: 10px;
+            letter-spacing: .22em;
+        }
+        .case-study-hero__eyebrow::before { background: linear-gradient(90deg, var(--electric), var(--cyan)); }
+        .case-study-hero h1 {
+            max-width: min(74vw, 960px);
+            color: var(--white);
+            font-size: clamp(44px, 4.8vw, 68px);
+            font-weight: 700;
+            letter-spacing: -.065em;
+            line-height: .99;
+            text-shadow: 0 10px 44px rgba(0,0,0,.26);
+        }
+        .case-study-hero__accent {
+            background: linear-gradient(100deg, #93c5fd 4%, #22d3ee 55%, #f8fafc 96%);
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .case-study-hero__summary {
+            max-width: 560px;
+            color: #c9d9eb;
+            font-size: clamp(17px, 2vw, 21px);
+        }
+        .case-study-hero__presenter { color: #9fb6cf; }
+        .case-study-hero__presenter strong { color: #f8fafc; }
+        .case-study-hero__eyebrow { animation: hero-copy-in .65s .05s both; }
+        .case-study-hero h1 { animation: hero-copy-in .75s .12s both; }
+        .case-study-hero__summary { animation: hero-copy-in .75s .2s both; }
+        .case-study-hero__presenter { animation: hero-copy-in .75s .27s both; }
+        .hero-metrics { animation: hero-copy-in .75s .34s both; }
+        .case-study-hero__scroll { animation: hero-copy-in .75s .4s both; }
+        .case-study-hero__scroll {
+            min-height: 44px;
+            margin-top: 36px;
+            padding: 0 17px;
+            border: 1px solid rgba(186,230,253,.27);
+            border-radius: 999px;
+            background: linear-gradient(120deg, rgba(37,99,235,.3), rgba(34,211,238,.1));
+            color: #effaff;
+            letter-spacing: .1em;
+            transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+        }
+        .case-study-hero__scroll::after { background: var(--cyan); }
+        .case-study-hero__scroll:hover {
+            transform: translateY(-2px);
+            border-color: rgba(34,211,238,.62);
+            box-shadow: 0 10px 32px rgba(37,99,235,.24);
+        }
+        .hero-metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 34px;
+        }
+        .hero-metric {
+            min-width: 142px;
+            padding: 12px 15px;
+            border: 1px solid rgba(186,230,253,.18);
+            border-radius: 14px;
+            background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.035));
+            box-shadow: inset 0 1px rgba(255,255,255,.08), 0 12px 30px rgba(0,0,0,.12);
+            backdrop-filter: blur(12px);
+        }
+        .hero-metric span { display:block; color:#a9bfd7; font-size:9px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+        .hero-metric strong { display:block; margin-top:3px; color:#f8fafc; font-size:20px; letter-spacing:-.04em; }
+        .case-study-hero__visual {
+            position: relative;
+            perspective: 1200px;
+            animation: hero-visual-in .9s .2s both;
+        }
+        .case-study-hero__visual::before {
+            position: absolute;
+            z-index: -1;
+            inset: 12% -8%;
+            border-radius: 50%;
+            background: rgba(37,99,235,.22);
+            filter: blur(55px);
+            content: "";
+            animation: hero-glow-drift 12s ease-in-out infinite alternate;
+        }
+        .hero-chart-card {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(22px, 2.5vw, 32px);
+            border: 1px solid rgba(186,230,253,.22);
+            border-radius: 26px;
+            background: linear-gradient(145deg, rgba(20,50,87,.82), rgba(7,20,38,.78));
+            box-shadow: 0 32px 90px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.13), 0 0 55px rgba(37,99,235,.09);
+            backdrop-filter: blur(24px) saturate(145%);
+            -webkit-backdrop-filter: blur(24px) saturate(145%);
+            transform: translate3d(0, var(--hero-scroll-shift, 0px), 0) rotateY(-5deg) rotateX(2deg);
+            transition: transform .45s cubic-bezier(.2,.7,.2,1), border-color .35s ease, box-shadow .35s ease;
+        }
+        .hero-chart-card:hover {
+            border-color: rgba(34,211,238,.46);
+            box-shadow: 0 40px 100px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.16), 0 0 70px rgba(37,99,235,.16);
+            transform: translate3d(0, calc(var(--hero-scroll-shift, 0px) - 4px), 0) rotateY(0) rotateX(0);
+        }
+        .hero-chart-card__header, .hero-chart-card__foot {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .hero-chart-card__eyebrow {
+            color: var(--cyan);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+        .hero-chart-card__header h2 {
+            margin: 9px 0 0;
+            color: #f8fafc;
+            font-size: clamp(19px, 2.3vw, 27px);
+            font-weight: 700;
+            letter-spacing: -.045em;
+            line-height: 1.18;
+        }
+        .hero-chart-card__period {
+            flex: none;
+            padding: 6px 9px;
+            border: 1px solid rgba(186,230,253,.16);
+            border-radius: 999px;
+            background: rgba(255,255,255,.06);
+            color: #b6cce3;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .08em;
+        }
+        .hero-chart-card__legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 18px;
+            margin-top: 24px;
+            color: #afc2d8;
+            font-size: 10px;
+        }
+        .hero-chart-card__legend span { display: inline-flex; align-items: center; gap: 7px; }
+        .hero-chart-card__legend strong { margin-left: 2px; color: #eef7ff; font-size: 11px; }
+        .legend-dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 12px currentColor; }
+        .legend-dot--revenue { background: #22d3ee; color: #22d3ee; }
+        .legend-dot--profit { background: #60a5fa; color: #60a5fa; }
+        .hero-chart { display: block; width: 100%; height: auto; margin-top: 12px; overflow: visible; }
+        .hero-chart__grid { fill: none; stroke: rgba(186,230,253,.12); stroke-dasharray: 3 6; stroke-width: 1; }
+        .hero-chart__line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+        .hero-chart__line--revenue { stroke: #22d3ee; }
+        .hero-chart__line--profit { stroke: #60a5fa; }
+        .hero-chart__points--revenue { fill: #b6f5ff; }
+        .hero-chart__points--profit { fill: #bfdbfe; }
+        .hero-chart__labels { fill: #86a3c2; font: 10px Manrope, sans-serif; text-anchor: middle; }
+        .hero-chart-card__foot {
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(186,230,253,.12);
+            color: #a9bfd7;
+            font-size: 9px;
+        }
+        .hero-chart-card__pulse { display: inline-flex; align-items: center; gap: 7px; color: #c5f6ff; white-space: nowrap; }
+        .hero-chart-card__pulse i { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+        main { padding-top: 48px !important; padding-bottom: 72px !important; }
+        main > div:first-child {
+            border: 1px solid rgba(34,211,238,.18) !important;
+            border-radius: 18px !important;
+            background: linear-gradient(110deg, rgba(37,99,235,.2), rgba(34,211,238,.07)) !important;
+            box-shadow: inset 0 1px rgba(255,255,255,.06);
+            backdrop-filter: blur(14px);
+        }
+        main > section {
+            position: relative;
+            isolation: isolate;
+            padding: clamp(20px, 3vw, 40px);
+            scroll-margin-top: 112px;
+            border: 1px solid rgba(186,230,253,.38);
+            border-radius: 28px;
+            background:
+                radial-gradient(ellipse at 6% 0%, rgba(59,130,246,.32), transparent 40%),
+                radial-gradient(ellipse at 100% 18%, rgba(34,211,238,.18), transparent 32%),
+                linear-gradient(145deg, rgba(23,58,99,.9), rgba(10,29,53,.84) 58%, rgba(13,40,70,.88));
+            box-shadow:
+                0 30px 80px rgba(0,0,0,.34),
+                0 0 0 1px rgba(37,99,235,.14),
+                inset 0 1px 0 rgba(255,255,255,.22),
+                inset 0 -1px 0 rgba(34,211,238,.16);
+            -webkit-backdrop-filter: blur(28px) saturate(175%);
+            backdrop-filter: blur(28px) saturate(175%);
+        }
+        main > section::before {
+            position: absolute;
+            top: 1px;
+            left: 4%;
+            width: 92%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(186,230,253,.72) 24%, rgba(34,211,238,.62) 72%, transparent);
+            content: "";
+            pointer-events: none;
+        }
+        main > section::after {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: min(440px, 65%);
+            height: 260px;
+            border-radius: inherit;
+            background: radial-gradient(ellipse at top right, rgba(125,211,252,.16), transparent 70%);
+            content: "";
+            pointer-events: none;
+        }
+        main > section > * {
+            position: relative;
+            z-index: 1;
+        }
+        main > section > h2 {
+            padding-bottom: 14px !important;
+            border-color: rgba(34,211,238,.55) !important;
+            color: #f0f7ff !important;
+            font-size: clamp(27px, 3.8vw, 40px);
+            font-weight: 700;
+            letter-spacing: -.045em;
+        }
+        main > section > h2.text-primary { color: #f0f7ff !important; }
+        .bg-white {
+            border: 1px solid rgba(224,242,254,.68) !important;
+            background: linear-gradient(145deg, rgba(248,250,252,.84), rgba(206,231,251,.74)) !important;
+            box-shadow: 0 20px 50px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.96), inset 0 -1px rgba(34,211,238,.12) !important;
+            color: #17314f;
+            backdrop-filter: blur(24px) saturate(155%);
+            -webkit-backdrop-filter: blur(24px) saturate(155%);
+        }
+        .bg-primary { background: linear-gradient(115deg, #102B50, #071426) !important; }
+        .bg-secondary { background: linear-gradient(115deg, #102B50, #164070) !important; }
+        .text-primary { color: #102B50 !important; }
+        .text-secondary { color: #174875 !important; }
+        .bg-blue-50 {
+            border-color: rgba(34,211,238,.3) !important;
+            background: linear-gradient(110deg, rgba(37,99,235,.16), rgba(34,211,238,.07)) !important;
+        }
+        .bg-slate-100 {
+            border: 1px solid rgba(186,230,253,.16);
+            background:
+                radial-gradient(ellipse at 10% 0%, rgba(37,99,235,.18), transparent 34%),
+                radial-gradient(ellipse at 95% 14%, rgba(34,211,238,.1), transparent 28%),
+                linear-gradient(145deg, #0b1c34, #102744 54%, #091a31) !important;
+        }
+        #dashboard > div > div:first-child h2 { color: #f8fafc !important; }
+        #dashboard > div > div:first-child p { color: #a9bfd7; }
+        #dashboard {
+            margin-right: 0 !important;
+            margin-left: 0 !important;
+            padding: 58px clamp(18px, 4vw, 48px) !important;
+            border: 1px solid rgba(186,230,253,.16);
+            border-radius: 28px !important;
+        }
+        .dashboard-card {
+            border: 1px solid rgba(224,242,254,.68) !important;
+            border-radius: 20px !important;
+            background: linear-gradient(145deg, rgba(248,250,252,.85), rgba(206,231,251,.76)) !important;
+            box-shadow: 0 20px 50px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.98), inset 0 -1px rgba(34,211,238,.12) !important;
+            color: #17314f;
+            -webkit-backdrop-filter: blur(24px) saturate(155%);
+            backdrop-filter: blur(24px) saturate(155%);
+        }
+        .card-hover, .dashboard-card {
+            transition: transform .32s cubic-bezier(.2,.7,.2,1), box-shadow .32s ease, border-color .32s ease;
+        }
+        .card-hover:hover, .dashboard-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(34,211,238,.56) !important;
+            box-shadow: 0 24px 54px rgba(0,0,0,.23), 0 0 0 1px rgba(34,211,238,.08) !important;
+        }
+        .premium-card {
+            transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+        .premium-card:hover {
+            transform: perspective(1100px) translateY(-4px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+        }
+        .reveal-on-scroll.is-visible.premium-card {
+            transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+        }
+        .reveal-on-scroll.is-visible.premium-card:hover {
+            transform: perspective(1100px) translateY(-4px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+        }
+        table { color: #233a56; }
+        thead { background: #e8f2fd !important; color: #102B50; }
+        thead.bg-primary { color: #eff8ff !important; }
+        th, td { border-color: rgba(16,43,80,.11) !important; }
+        tr { transition: background-color .18s ease; }
+        .bg-gray-900 { background: linear-gradient(145deg, #071426, #102744) !important; border: 1px solid rgba(34,211,238,.2); }
+        .bg-gray-800 { background: rgba(16,43,80,.78) !important; }
+        .bg-dark { background: linear-gradient(110deg, #071426, #102B50) !important; }
+        footer { border-top: 1px solid rgba(186,230,253,.14); }
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity .65s ease, transform .65s cubic-bezier(.2,.7,.2,1);
+        }
+        .reveal-on-scroll.is-visible { opacity: 1; transform: translateY(0); }
+        @keyframes hero-glow-drift {
+            from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+            to { transform: translate3d(1.5%, 1%, 0) scale(1.04); }
+        }
+        @keyframes hero-visual-in {
+            from { opacity: 0; transform: translateY(18px) rotateY(-5deg); }
+            to { opacity: 1; transform: translateY(0) rotateY(0); }
+        }
+        @keyframes hero-copy-in {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 1000px) {
+            .case-study-hero__layout { grid-template-columns: 1fr; padding-top: 132px; padding-bottom: 76px; }
+            .case-study-hero__visual { display: none; }
+            .case-study-hero h1 { max-width: min(74vw, 960px); }
+        }
+        @media (max-width: 760px) {
+            body > nav { padding: 7px; }
+            body > nav > div { gap: 8px; padding: 10px 12px !important; border-radius: 15px; }
+            body > nav > div > div:first-child { font-size: 11px; }
+            body > nav > div > div:last-child { gap: 10px; font-size: 10px; }
+            .nav-link { font-size: 10px; }
+            .case-study-hero { min-height: min(760px, 94svh); }
+            .case-study-hero__layout { padding-top: 138px; padding-bottom: 66px; }
+            .case-study-hero__content { padding: 0; }
+            .case-study-hero h1 { max-width: 100%; font-size: clamp(44px, 8vw, 64px); }
+            main { padding-top: 32px !important; }
+        }
+        @media (max-width: 520px) {
+            body > nav { padding: 5px; }
+            body > nav > div { align-items: flex-start; gap: 4px; padding: 7px 10px !important; border-radius: 13px; }
+            body > nav > div > div:first-child { font-size: 10px; }
+            body > nav > div > div:last-child { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: start; gap: 5px 11px; }
+            .nav-link { font-size: 8.5px; line-height: 1.15; }
+            .hero-metrics { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; }
+            .hero-metric { min-width: 0; padding: 9px; }
+            .hero-metric span { font-size: 7px; letter-spacing: .07em; }
+            .hero-metric strong { font-size: 17px; }
+            main > section { scroll-margin-top: 132px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+            .reveal-on-scroll { opacity: 1; transform: none; }
+            .premium-card { transform: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased">
+    <!-- Sticky Navigation -->
+    <nav class="fixed top-0 left-0 right-0 bg-primary text-white shadow-lg z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between">
+            <div class="font-bold text-lg tracking-tight">IO NIG. LTD. Case Study</div>
+            <div class="flex flex-wrap gap-4 text-sm mt-2 sm:mt-0">
+                <a href="#problem" class="nav-link hover:text-blue-300">Problem</a>
+                <a href="#financials" class="nav-link hover:text-blue-300">Financials</a>
+                <a href="#dashboard" class="nav-link hover:text-blue-300">Dashboard</a>
+                <a href="#causes" class="nav-link hover:text-blue-300">Causes</a>
+                <a href="#solutions" class="nav-link hover:text-blue-300">Solutions</a>
+                <a href="#plan" class="nav-link hover:text-blue-300">90-Day Plan</a>
+                <a href="#ai-tools" class="nav-link hover:text-blue-300">AI Tools</a>
+                <a href="#conclusion" class="nav-link hover:text-blue-300">Conclusion</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="case-study-hero text-white">
+        <div class="case-study-hero__layout max-w-6xl mx-auto px-4">
+            <div class="case-study-hero__content">
+                <p class="case-study-hero__eyebrow">AI-assisted financial analysis</p>
+                <h1>
+                    Investigating Declining Profitability<br class="hidden sm:block"> <span class="case-study-hero__accent">in IO NIG. LTD.</span>
+                </h1>
+                <p class="case-study-hero__summary">Sales are increasing. Profit is moving in the opposite direction.</p>
+                <p class="case-study-hero__presenter">Presented by <strong>Ijeoma Onyebuchi</strong></p>
+                <div class="hero-metrics" aria-label="Illustrative case study metrics, 2023 to 2025">
+                    <div class="hero-metric"><span>Sales revenue</span><strong>+50%</strong></div>
+                    <div class="hero-metric"><span>Net profit</span><strong>−73.3%</strong></div>
+                    <div class="hero-metric"><span>2025 net margin</span><strong>2.67%</strong></div>
+                </div>
+                <a class="case-study-hero__scroll" href="#problem">Explore the analysis</a>
+            </div>
+            <aside class="case-study-hero__visual" aria-label="Illustrative trend graphic. Revenue rises while net profit declines from 2023 to 2025.">
+                <div class="hero-chart-card">
+                    <div class="hero-chart-card__header">
+                        <div>
+                            <span class="hero-chart-card__eyebrow">Performance signal</span>
+                            <h2>Growth without<br>profit momentum</h2>
+                        </div>
+                        <span class="hero-chart-card__period">2023—25</span>
+                    </div>
+                    <div class="hero-chart-card__legend">
+                        <span><i class="legend-dot legend-dot--revenue"></i>Revenue <strong>+50%</strong></span>
+                        <span><i class="legend-dot legend-dot--profit"></i>Net profit <strong>−73.3%</strong></span>
+                    </div>
+                    <svg class="hero-chart" viewBox="0 0 400 190" role="img" aria-label="Illustrative chart: sales revenue rises from 100 to 150 million naira while net profit falls from 15 to 4 million between 2023 and 2025.">
+                        <defs>
+                            <linearGradient id="revenueFill" x1="0" x2="0" y1="0" y2="1">
+                                <stop offset="0%" stop-color="#22D3EE" stop-opacity=".26"></stop>
+                                <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"></stop>
+                            </linearGradient>
+                            <filter id="chartGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                <feGaussianBlur stdDeviation="3" result="blur"></feGaussianBlur>
+                                <feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+                            </filter>
+                        </defs>
+                        <path class="hero-chart__grid" d="M30 35H378 M30 82H378 M30 129H378"></path>
+                        <path d="M42 133 L202 94 L364 45 L364 145 L42 145 Z" fill="url(#revenueFill)"></path>
+                        <path class="hero-chart__line hero-chart__line--revenue" d="M42 133 L202 94 L364 45" filter="url(#chartGlow)"></path>
+                        <path class="hero-chart__line hero-chart__line--profit" d="M42 58 L202 91 L364 130" filter="url(#chartGlow)"></path>
+                        <g class="hero-chart__points hero-chart__points--revenue"><circle cx="42" cy="133" r="4"></circle><circle cx="202" cy="94" r="4"></circle><circle cx="364" cy="45" r="4"></circle></g>
+                        <g class="hero-chart__points hero-chart__points--profit"><circle cx="42" cy="58" r="4"></circle><circle cx="202" cy="91" r="4"></circle><circle cx="364" cy="130" r="4"></circle></g>
+                        <g class="hero-chart__labels"><text x="42" y="174">2023</text><text x="202" y="174">2024</text><text x="364" y="174">2025</text></g>
+                    </svg>
+                    <div class="hero-chart-card__foot">
+                        <span>Revenue is not converting into profit.</span>
+                        <span class="hero-chart-card__pulse"><i></i> Review required</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </header>
+
+    <!-- PART A: CASE STUDY PRESENTATION -->
+    <main class="max-w-6xl mx-auto px-4 py-12 space-y-16">
+
+        <div class="rounded-xl border border-blue-100 bg-blue-50 px-5 py-4">
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Part A · Case Study Presentation</p>
+            <p class="mt-1 text-sm text-slate-600">Evidence-led analysis of rising revenue and declining profitability.</p>
+        </div>
+
+        <!-- Section 1: The Problem -->
+        <section id="problem" class="scroll-mt-20">
+            <h2 class="text-2xl font-bold text-primary border-b-2 border-accent pb-2 mb-6">1. The Business Problem</h2>
+            
+            <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+                <h3 class="text-lg font-semibold text-secondary mb-3">Problem Statement</h3>
+                <p class="text-gray-700 leading-relaxed">
+                    IO NIG. LTD. is experiencing a continuous decline in profit despite increasing sales revenue. 
+                    Although the company is selling more goods and generating higher revenue, its expenses and 
+                    associated costs appear to be growing faster than its sales.
+                </p>
+                <p class="mt-4 text-gray-700 leading-relaxed">
+                    This situation suggests that the company may have problems with cost control, procurement, 
+                    pricing, inventory management, operational efficiency, credit management, or financial oversight.
+                </p>
+            </div>
+
+            <div class="bg-red-50 border-l-4 border-red-500 rounded-r-lg p-5">
+                <h3 class="font-semibold text-red-800 mb-3">Why This Problem Is Serious</h3>
+                <ul class="space-y-2 text-gray-700">
+                    <li class="flex items-start gap-2">
+                        <span class="text-red-500 font-bold">•</span>
+                        <span>Increased sales may create a false impression of business success.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-red-500 font-bold">•</span>
+                        <span>Rising expenses may consume the additional revenue generated.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-red-500 font-bold">•</span>
+                        <span>Reduced profit margins weaken the company's financial performance.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-red-500 font-bold">•</span>
+                        <span>Cash may be tied up in inventory and unpaid customer debts.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-red-500 font-bold">•</span>
+                        <span>Management may make poor decisions based on sales figures rather than actual profitability.</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="text-red-500 font-bold">•</span>
+                        <span>Continuous profit decline may threaten the company's long-term survival.</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Section 2: Financial Performance -->
+        <section id="financials" class="scroll-mt-20">
+            <h2 class="text-2xl font-bold text-primary border-b-2 border-accent pb-2 mb-6">2. Financial Performance Analysis</h2>
+            
+            <p class="text-sm text-gray-500 mb-4 italic">
+                Note: The figures below are illustrative and not actual financial records of IO NIG. LTD.
+            </p>
+
+            <!-- Comparative Financial Table -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+                <div class="bg-primary text-white px-5 py-3">
+                    <h3 class="font-semibold">Comparative Financial Performance (₦)</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="text-left px-4 py-3 font-semibold">Financial Item</th>
+                                <th class="text-right px-4 py-3 font-semibold">2023</th>
+                                <th class="text-right px-4 py-3 font-semibold">2024</th>
+                                <th class="text-right px-4 py-3 font-semibold">2025</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3 font-medium">Sales Revenue</td>
+                                <td class="px-4 py-3 text-right">100,000,000</td>
+                                <td class="px-4 py-3 text-right">120,000,000</td>
+                                <td class="px-4 py-3 text-right">150,000,000</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3 font-medium">Cost of Sales</td>
+                                <td class="px-4 py-3 text-right">60,000,000</td>
+                                <td class="px-4 py-3 text-right">78,000,000</td>
+                                <td class="px-4 py-3 text-right">108,000,000</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50 bg-green-50">
+                                <td class="px-4 py-3 font-medium">Gross Profit</td>
+                                <td class="px-4 py-3 text-right font-semibold">40,000,000</td>
+                                <td class="px-4 py-3 text-right font-semibold">42,000,000</td>
+                                <td class="px-4 py-3 text-right font-semibold">42,000,000</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3 font-medium">Operating Expenses</td>
+                                <td class="px-4 py-3 text-right">25,000,000</td>
+                                <td class="px-4 py-3 text-right">32,000,000</td>
+                                <td class="px-4 py-3 text-right">38,000,000</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50 bg-red-50">
+                                <td class="px-4 py-3 font-medium">Net Profit (simplified)</td>
+                                <td class="px-4 py-3 text-right font-semibold text-green-700">15,000,000</td>
+                                <td class="px-4 py-3 text-right font-semibold text-orange-600">10,000,000</td>
+                                <td class="px-4 py-3 text-right font-semibold text-red-600">4,000,000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Profitability Ratios -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+                <div class="bg-secondary text-white px-5 py-3">
+                    <h3 class="font-semibold">Profitability Ratios</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="text-left px-4 py-3 font-semibold">Ratio</th>
+                                <th class="text-right px-4 py-3 font-semibold">2023</th>
+                                <th class="text-right px-4 py-3 font-semibold">2024</th>
+                                <th class="text-right px-4 py-3 font-semibold">2025</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3 font-medium">Gross Profit Margin</td>
+                                <td class="px-4 py-3 text-right">40%</td>
+                                <td class="px-4 py-3 text-right">35%</td>
+                                <td class="px-4 py-3 text-right text-red-600 font-semibold">28%</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3 font-medium">Net Profit Margin</td>
+                                <td class="px-4 py-3 text-right">15%</td>
+                                <td class="px-4 py-3 text-right">8.33%</td>
+                                <td class="px-4 py-3 text-right text-red-600 font-semibold">2.67%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Key Insights -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="font-semibold text-primary mb-3">Key Observations</h3>
+                    <ul class="space-y-2 text-sm text-gray-700">
+                        <li>• Sales increased from ₦100M (2023) to ₦150M (2025) — a <strong>50% growth</strong>.</li>
+                        <li>• Net profit fell from ₦15M to ₦4M — a decline of approximately <strong>73.3%</strong>.</li>
+                        <li>• Cost of sales rose faster than sales revenue.</li>
+                        <li>• Operating expenses increased significantly over the period.</li>
+                    </ul>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="font-semibold text-primary mb-3">What the Analysis Reveals</h3>
+                    <p class="text-sm text-gray-700 leading-relaxed">
+                        The company's sales growth is not translating into adequate profit because the cost of 
+                        generating those sales is increasing disproportionately. This is the first warning signal 
+                        that requires systematic investigation.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Possible Causes -->
+        <section id="causes" class="scroll-mt-20">
+            <h2 class="text-2xl font-bold text-primary border-b-2 border-accent pb-2 mb-2">3. Possible Causes</h2>
+            <p class="text-sm text-gray-500 mb-6 italic">
+                These are initial hypotheses, not confirmed audit findings. Actual financial records and audit evidence are required to establish the true causes.
+            </p>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Cause Cards -->
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover border-t-4 border-blue-500">
+                    <div class="text-blue-600 font-bold text-lg mb-1">01</div>
+                    <h3 class="font-semibold text-gray-800 mb-2">High Cost of Goods Sold</h3>
+                    <p class="text-sm text-gray-600">Higher procurement and production costs reduce gross profit.</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover border-t-4 border-blue-500">
+                    <div class="text-blue-600 font-bold text-lg mb-1">02</div>
+                    <h3 class="font-semibold text-gray-800 mb-2">Excessive Operating Expenses</h3>
+                    <p class="text-sm text-gray-600">Overhead consumes profits and erodes net margins.</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover border-t-4 border-blue-500">
+                    <div class="text-blue-600 font-bold text-lg mb-1">03</div>
+                    <h3 class="font-semibold text-gray-800 mb-2">Poor Inventory Management</h3>
+                    <p class="text-sm text-gray-600">Theft, wastage, damage, and expired goods increase losses.</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover border-t-4 border-blue-500">
+                    <div class="text-blue-600 font-bold text-lg mb-1">04</div>
+                    <h3 class="font-semibold text-gray-800 mb-2">Ineffective Pricing</h3>
+                    <p class="text-sm text-gray-600">Products may be sold at prices that do not adequately cover costs.</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover border-t-4 border-blue-500">
+                    <div class="text-blue-600 font-bold text-lg mb-1">05</div>
+                    <h3 class="font-semibold text-gray-800 mb-2">Excessive Discounts</h3>
+                    <p class="text-sm text-gray-600">Discounts reduce revenue earned per unit sold.</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover border-t-4 border-blue-500">
+                    <div class="text-blue-600 font-bold text-lg mb-1">06</div>
+                    <h3 class="font-semibold text-gray-800 mb-2">High Transportation Costs</h3>
+                    <p class="text-sm text-gray-600">Delivery and distribution expenses reduce overall profit.</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover border-t-4 border-blue-500">
+                    <div class="text-blue-600 font-bold text-lg mb-1">07</div>
+                    <h3 class="font-semibold text-gray-800 mb-2">Bad Debts</h3>
+                    <p class="text-sm text-gray-600">Unpaid customer balances result in financial losses.</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover border-t-4 border-blue-500">
+                    <div class="text-blue-600 font-bold text-lg mb-1">08</div>
+                    <h3 class="font-semibold text-gray-800 mb-2">Employee Inefficiency</h3>
+                    <p class="text-sm text-gray-600">Low productivity increases cost per unit of output.</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover border-t-4 border-blue-500">
+                    <div class="text-blue-600 font-bold text-lg mb-1">09</div>
+                    <h3 class="font-semibold text-gray-800 mb-2">Fraud & Financial Leakages</h3>
+                    <p class="text-sm text-gray-600">Unauthorised transactions and misappropriation reduce resources.</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-5 card-hover border-t-4 border-blue-500">
+                    <div class="text-blue-600 font-bold text-lg mb-1">10</div>
+                    <h3 class="font-semibold text-gray-800 mb-2">Weak Internal Controls</h3>
+                    <p class="text-sm text-gray-600">Errors, irregularities, and losses may go undetected.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Recommended Solutions -->
+        <section id="solutions" class="scroll-mt-20">
+            <h2 class="text-2xl font-bold text-primary border-b-2 border-accent pb-2 mb-6">4. Recommended Solutions</h2>
+
+            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-primary text-white">
+                            <tr>
+                                <th class="text-left px-4 py-3 font-semibold">Identified Problem</th>
+                                <th class="text-left px-4 py-3 font-semibold">Recommended Solution</th>
+                                <th class="text-left px-4 py-3 font-semibold">Expected Benefit</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3">Rising procurement costs</td>
+                                <td class="px-4 py-3">Renegotiate supplier contracts and compare alternative suppliers</td>
+                                <td class="px-4 py-3 text-green-700">Lower purchase costs</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3">Excessive operating expenses</td>
+                                <td class="px-4 py-3">Introduce departmental budgets and expenditure approvals</td>
+                                <td class="px-4 py-3 text-green-700">Reduce overhead</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3">Poor inventory management</td>
+                                <td class="px-4 py-3">Implement stock tracking, regular counts, and reorder levels</td>
+                                <td class="px-4 py-3 text-green-700">Reduce theft, wastage & stock losses</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3">Ineffective pricing</td>
+                                <td class="px-4 py-3">Conduct product-level profitability analysis and review pricing</td>
+                                <td class="px-4 py-3 text-green-700">Improve gross margins</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3">Excessive discounts</td>
+                                <td class="px-4 py-3">Introduce discount approval limits</td>
+                                <td class="px-4 py-3 text-green-700">Protect revenue and margins</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3">High transportation costs</td>
+                                <td class="px-4 py-3">Optimise routes and consolidate deliveries</td>
+                                <td class="px-4 py-3 text-green-700">Reduce distribution costs</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3">Bad debts</td>
+                                <td class="px-4 py-3">Strengthen credit assessment and collections</td>
+                                <td class="px-4 py-3 text-green-700">Improve cash flow & reduce losses</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3">Employee inefficiency</td>
+                                <td class="px-4 py-3">Introduce productivity measures and staff performance monitoring</td>
+                                <td class="px-4 py-3 text-green-700">Improve output per employee</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3">Fraud and financial leakages</td>
+                                <td class="px-4 py-3">Strengthen segregation of duties and transaction monitoring</td>
+                                <td class="px-4 py-3 text-green-700">Reduce financial losses</td>
+                            </tr>
+                            <tr class="hover:bg-blue-50">
+                                <td class="px-4 py-3">Weak internal controls</td>
+                                <td class="px-4 py-3">Introduce periodic internal audits and management reviews</td>
+                                <td class="px-4 py-3 text-green-700">Improve accountability</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: 90-Day Implementation Plan -->
+        <section id="plan" class="scroll-mt-20">
+            <h2 class="text-2xl font-bold text-primary border-b-2 border-accent pb-2 mb-6">5. 90-Day Implementation Plan</h2>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Phase 1 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+                    <div class="bg-blue-600 text-white px-5 py-4">
+                        <div class="text-sm font-medium opacity-90">PHASE 1</div>
+                        <div class="text-xl font-bold">Days 1–30</div>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-gray-800 mb-3">Diagnosis & Immediate Control</h3>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li class="flex gap-2"><span class="text-blue-600">→</span> Identify financial leakages</li>
+                            <li class="flex gap-2"><span class="text-blue-600">→</span> Analyse expenses in detail</li>
+                            <li class="flex gap-2"><span class="text-blue-600">→</span> Implement immediate controls</li>
+                            <li class="flex gap-2"><span class="text-blue-600">→</span> Establish baseline metrics</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Phase 2 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+                    <div class="bg-indigo-600 text-white px-5 py-4">
+                        <div class="text-sm font-medium opacity-90">PHASE 2</div>
+                        <div class="text-xl font-bold">Days 31–60</div>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-gray-800 mb-3">Corrective Action</h3>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li class="flex gap-2"><span class="text-indigo-600">→</span> Implement cost reduction measures</li>
+                            <li class="flex gap-2"><span class="text-indigo-600">→</span> Review and adjust pricing</li>
+                            <li class="flex gap-2"><span class="text-indigo-600">→</span> Improve procurement processes</li>
+                            <li class="flex gap-2"><span class="text-indigo-600">→</span> Drive operational improvements</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Phase 3 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden card-hover">
+                    <div class="bg-green-600 text-white px-5 py-4">
+                        <div class="text-sm font-medium opacity-90">PHASE 3</div>
+                        <div class="text-xl font-bold">Days 61–90</div>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-semibold text-gray-800 mb-3">Monitoring & Evaluation</h3>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li class="flex gap-2"><span class="text-green-600">→</span> Measure results against targets</li>
+                            <li class="flex gap-2"><span class="text-green-600">→</span> Adjust strategies as needed</li>
+                            <li class="flex gap-2"><span class="text-green-600">→</span> Sustain profit recovery</li>
+                            <li class="flex gap-2"><span class="text-green-600">→</span> Report outcomes to management</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: AI Tools & Prompt Engineering -->
+        <section id="ai-tools" class="scroll-mt-20">
+            <h2 class="text-2xl font-bold text-primary border-b-2 border-accent pb-2 mb-6">6. AI Tools & Prompt Engineering</h2>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="font-semibold text-primary mb-4">Tools Used</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-start gap-3">
+                            <div class="bg-green-100 text-green-700 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm flex-shrink-0">1</div>
+                            <div>
+                                <div class="font-medium">ChatGPT</div>
+                                <div class="text-sm text-gray-600">Analyse financial information, identify causes, perform root-cause analysis, and generate recommendations.</div>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="bg-green-100 text-green-700 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm flex-shrink-0">2</div>
+                            <div>
+                                <div class="font-medium">Microsoft Excel</div>
+                                <div class="text-sm text-gray-600">Calculate financial ratios, compare expenses, analyse trends, and identify cost variances.</div>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="bg-green-100 text-green-700 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm flex-shrink-0">3</div>
+                            <div>
+                                <div class="font-medium">Power BI</div>
+                                <div class="text-sm text-gray-600">Present financial performance through visual dashboards for management insight.</div>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="bg-green-100 text-green-700 rounded-full w-8 h-8 flex items-center justify-center font-bold text-sm flex-shrink-0">4</div>
+                            <div>
+                                <div class="font-medium">Human-in-the-Loop</div>
+                                <div class="text-sm text-gray-600">AI does not replace the auditor’s professional judgement — it enhances it.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="font-semibold text-primary mb-4">What is Prompt Engineering?</h3>
+                    <p class="text-sm text-gray-700 leading-relaxed mb-4">
+                        Prompt engineering is the process of designing and structuring instructions given to an AI system 
+                        to obtain accurate, relevant, and useful responses.
+                    </p>
+                    <p class="text-sm text-gray-700 leading-relaxed">
+                        A well-designed prompt helps AI understand its role, the business context, the problem to solve, 
+                        the data to analyse, the tasks to perform, and the expected format of the result.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Section 7: Conclusion -->
+        <section id="conclusion" class="scroll-mt-20">
+            <h2 class="text-2xl font-bold text-primary border-b-2 border-accent pb-2 mb-6">7. Conclusion</h2>
+
+            <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+                <p class="text-gray-700 leading-relaxed mb-4">
+                    The case of IO NIG. LTD. demonstrates that increasing sales revenue does not automatically 
+                    guarantee increasing profit. The company’s declining profitability may be caused by rising costs, 
+                    excessive expenses, inefficiencies, weak inventory management, poor pricing, or control deficiencies. 
+                    These potential causes require systematic investigation and evidence.
+                </p>
+                <p class="text-gray-700 leading-relaxed mb-4">
+                    By combining auditing techniques, financial analysis, prompt engineering, ChatGPT, Excel, and Power BI, 
+                    management can move from guesswork to data-driven decision-making.
+                </p>
+                <p class="text-gray-700 leading-relaxed">
+                    <strong>AI does not replace the auditor’s professional judgement.</strong> Rather, it enhances the 
+                    auditor’s ability to analyse data, detect patterns, identify risks, and develop timely solutions.
+                </p>
+            </div>
+
+            <div class="bg-gradient-to-r from-primary to-secondary text-white rounded-xl p-6 text-center">
+                <p class="text-lg font-medium mb-2">
+                    The successful application of AI can help IO NIG. LTD. reduce waste, strengthen internal controls, 
+                    improve efficiency, and transform increasing sales revenue into sustainable profit.
+                </p>
+            </div>
+        </section>
+
+        <!-- PART B: PROFITABILITY MONITORING DASHBOARD -->
+        <section id="dashboard" class="scroll-mt-24 -mx-4 rounded-none bg-slate-100 px-4 py-12 sm:mx-0 sm:rounded-3xl sm:px-8">
+            <div class="mx-auto max-w-6xl space-y-8">
+                <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Part B · Dashboard & Solution</p>
+                        <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Profitability Monitor</h2>
+                        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">A decision-support view of the 2023–2025 illustrative figures. Trends flag where management should investigate; they do not establish cause.</p>
+                    </div>
+                    <span class="inline-flex w-fit items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
+                        <span class="h-2 w-2 rounded-full bg-amber-500"></span> Illustrative data · FY2025
+                    </span>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+                    <article class="dashboard-card rounded-2xl bg-white p-5">
+                        <p class="text-sm font-medium text-slate-500">Total Sales Revenue</p>
+                        <p class="mt-3 text-2xl font-bold tracking-tight text-slate-900">₦150.0M</p>
+                        <p class="mt-2 text-xs text-emerald-700">FY2025 · up 25% YoY</p>
+                    </article>
+                    <article class="dashboard-card rounded-2xl bg-white p-5">
+                        <p class="text-sm font-medium text-slate-500">Net Profit</p>
+                        <p class="mt-3 text-2xl font-bold tracking-tight text-red-700">₦4.0M</p>
+                        <p class="mt-2 text-xs text-slate-500">FY2025 · simplified figure</p>
+                    </article>
+                    <article class="dashboard-card rounded-2xl bg-white p-5">
+                        <p class="text-sm font-medium text-slate-500">Gross Profit Margin</p>
+                        <p class="mt-3 text-2xl font-bold tracking-tight text-red-700">28.0%</p>
+                        <p class="mt-2 text-xs text-red-700">↓ 7.0 percentage points YoY</p>
+                    </article>
+                    <article class="dashboard-card rounded-2xl bg-white p-5">
+                        <p class="text-sm font-medium text-slate-500">Net Profit Margin</p>
+                        <p class="mt-3 text-2xl font-bold tracking-tight text-red-700">2.67%</p>
+                        <p class="mt-2 text-xs text-red-700">↓ 5.66 percentage points YoY</p>
+                    </article>
+                    <article class="dashboard-card rounded-2xl border border-red-100 bg-red-50 p-5">
+                        <p class="text-sm font-medium text-red-800">YoY Profit Change</p>
+                        <p class="mt-3 text-2xl font-bold tracking-tight text-red-800">−60%</p>
+                        <p class="mt-2 text-xs text-red-700">₦10.0M → ₦4.0M</p>
+                    </article>
+                </div>
+
+                <div class="grid gap-5 lg:grid-cols-2">
+                    <article class="dashboard-card rounded-2xl bg-white p-5 sm:p-6">
+                        <div class="mb-5">
+                            <h3 class="font-semibold text-slate-900">Revenue vs Net Profit</h3>
+                            <p class="mt-1 text-xs text-slate-500">Annual amounts in ₦ millions</p>
+                        </div>
+                        <div class="chart-wrap"><canvas id="revenueProfitChart" aria-label="Bar chart of annual sales revenue and net profit" role="img"></canvas></div>
+                    </article>
+                    <article class="dashboard-card rounded-2xl bg-white p-5 sm:p-6">
+                        <div class="mb-5">
+                            <h3 class="font-semibold text-slate-900">Margins Are Compressing</h3>
+                            <p class="mt-1 text-xs text-slate-500">Gross and net profit margin by year</p>
+                        </div>
+                        <div class="chart-wrap"><canvas id="marginChart" aria-label="Line chart of gross and net profit margins" role="img"></canvas></div>
+                    </article>
+                    <article class="dashboard-card rounded-2xl bg-white p-5 sm:p-6">
+                        <div class="mb-5">
+                            <h3 class="font-semibold text-slate-900">Cost of Sales vs Sales Growth</h3>
+                            <p class="mt-1 text-xs text-slate-500">Year-over-year growth rate</p>
+                        </div>
+                        <div class="chart-wrap"><canvas id="growthChart" aria-label="Bar chart comparing sales and cost of sales growth" role="img"></canvas></div>
+                        <p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-xs leading-5 text-red-800">Cost of sales grew faster than revenue in both periods: 30% vs 20% in 2024, and 38.5% vs 25% in 2025.</p>
+                    </article>
+                    <article class="dashboard-card rounded-2xl bg-white p-5 sm:p-6">
+                        <div class="mb-5">
+                            <h3 class="font-semibold text-slate-900">Operating Expenses</h3>
+                            <p class="mt-1 text-xs text-slate-500">Annual amounts in ₦ millions</p>
+                        </div>
+                        <div class="chart-wrap"><canvas id="opexChart" aria-label="Line chart of annual operating expenses" role="img"></canvas></div>
+                    </article>
+                </div>
+
+                <div class="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
+                    <article class="dashboard-card rounded-2xl bg-white p-5 sm:p-6">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <h3 class="font-semibold text-slate-900">Early Warning Indicators</h3>
+                                <p class="mt-1 text-xs text-slate-500">Thresholds are prompts for review, not audit conclusions.</p>
+                            </div>
+                            <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-800">3 signals need attention</span>
+                        </div>
+                        <div class="mt-5 space-y-3">
+                            <div class="flex items-start gap-3 rounded-xl border border-red-100 bg-red-50 p-4">
+                                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-100 text-sm font-bold text-red-700">!</span>
+                                <div><p class="text-sm font-semibold text-red-900">Net profit fell 60% in 2025</p><p class="mt-1 text-xs leading-5 text-red-800">Profit declined from ₦10M to ₦4M while sales increased by 25%.</p></div>
+                            </div>
+                            <div class="flex items-start gap-3 rounded-xl border border-red-100 bg-red-50 p-4">
+                                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-100 text-sm font-bold text-red-700">!</span>
+                                <div><p class="text-sm font-semibold text-red-900">Gross margin down to 28%</p><p class="mt-1 text-xs leading-5 text-red-800">Down from 35% in 2024 and 40% in 2023; review product and purchasing economics.</p></div>
+                            </div>
+                            <div class="flex items-start gap-3 rounded-xl border border-amber-100 bg-amber-50 p-4">
+                                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-700">!</span>
+                                <div><p class="text-sm font-semibold text-amber-900">Operating expenses rose 18.75%</p><p class="mt-1 text-xs leading-5 text-amber-800">FY2025 vs FY2024, compared with 25% sales growth. Review expense mix and cost-to-serve.</p></div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="dashboard-card rounded-2xl bg-white p-5 sm:p-6">
+                        <div class="mb-5">
+                            <h3 class="font-semibold text-slate-900">90-Day Action Tracker</h3>
+                            <p class="mt-1 text-xs text-slate-500">Select actions as they are completed. Progress saves in this browser.</p>
+                        </div>
+                        <div id="actionTracker" class="space-y-3">
+                            <div class="rounded-xl border border-slate-200 p-4" data-phase="phase1">
+                                <div class="flex items-center justify-between gap-3"><div><p class="text-sm font-semibold text-slate-900">Phase 1 · Diagnose & control</p><p class="text-xs text-slate-500">Days 1–30</p></div><span class="phase-progress text-xs font-bold text-blue-700">0 / 3</span></div>
+                                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"><div class="progress-bar h-full rounded-full bg-blue-600 transition-all" style="width:0%"></div></div>
+                                <div class="mt-3 grid gap-2 text-xs text-slate-600">
+                                    <label class="flex items-center gap-2"><input type="checkbox" class="tracker-check accent-blue-700"> Establish a reliable baseline</label>
+                                    <label class="flex items-center gap-2"><input type="checkbox" class="tracker-check accent-blue-700"> Review cost and expense variances</label>
+                                    <label class="flex items-center gap-2"><input type="checkbox" class="tracker-check accent-blue-700"> Tighten immediate approvals</label>
+                                </div>
+                            </div>
+                            <div class="rounded-xl border border-slate-200 p-4" data-phase="phase2">
+                                <div class="flex items-center justify-between gap-3"><div><p class="text-sm font-semibold text-slate-900">Phase 2 · Correct</p><p class="text-xs text-slate-500">Days 31–60</p></div><span class="phase-progress text-xs font-bold text-indigo-700">0 / 3</span></div>
+                                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"><div class="progress-bar h-full rounded-full bg-indigo-600 transition-all" style="width:0%"></div></div>
+                                <div class="mt-3 grid gap-2 text-xs text-slate-600">
+                                    <label class="flex items-center gap-2"><input type="checkbox" class="tracker-check accent-indigo-700"> Review supplier terms and alternatives</label>
+                                    <label class="flex items-center gap-2"><input type="checkbox" class="tracker-check accent-indigo-700"> Reassess pricing and discount controls</label>
+                                    <label class="flex items-center gap-2"><input type="checkbox" class="tracker-check accent-indigo-700"> Implement priority cost actions</label>
+                                </div>
+                            </div>
+                            <div class="rounded-xl border border-slate-200 p-4" data-phase="phase3">
+                                <div class="flex items-center justify-between gap-3"><div><p class="text-sm font-semibold text-slate-900">Phase 3 · Monitor & sustain</p><p class="text-xs text-slate-500">Days 61–90</p></div><span class="phase-progress text-xs font-bold text-emerald-700">0 / 3</span></div>
+                                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"><div class="progress-bar h-full rounded-full bg-emerald-600 transition-all" style="width:0%"></div></div>
+                                <div class="mt-3 grid gap-2 text-xs text-slate-600">
+                                    <label class="flex items-center gap-2"><input type="checkbox" class="tracker-check accent-emerald-700"> Compare results with baseline targets</label>
+                                    <label class="flex items-center gap-2"><input type="checkbox" class="tracker-check accent-emerald-700"> Review margins and cost-to-serve monthly</label>
+                                    <label class="flex items-center gap-2"><input type="checkbox" class="tracker-check accent-emerald-700"> Assign owners for ongoing controls</label>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <p class="text-xs leading-5 text-slate-500">Management should validate all figures against approved financial statements before acting. Gross profit is sales less cost of sales; net profit is presented as supplied and may include other items not shown in this simplified analysis.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const years = ['2023', '2024', '2025'];
+        const chartFont = { family: 'Manrope, Inter, ui-sans-serif, system-ui, sans-serif' };
+        const axisStyle = {
+            grid: { color: '#e8edf4' },
+            ticks: { color: '#64748b', font: { ...chartFont, size: 11 } },
+            border: { display: false }
+        };
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 18, color: '#475569', font: { ...chartFont, size: 11 } } },
+                tooltip: { titleFont: chartFont, bodyFont: chartFont }
+            }
+        };
+        new Chart(document.getElementById('revenueProfitChart'), {
+            type: 'bar',
+            data: {
+                labels: years,
+                datasets: [
+                    { label: 'Sales revenue (₦M)', data: [100, 120, 150], backgroundColor: '#2563eb', borderRadius: 6, maxBarThickness: 34 },
+                    { label: 'Net profit (₦M)', data: [15, 10, 4], backgroundColor: '#22d3ee', borderRadius: 6, maxBarThickness: 34 }
+                ]
+            },
+            options: { ...commonOptions, scales: { x: { ...axisStyle, grid: { display: false } }, y: { ...axisStyle, beginAtZero: true, title: { display: true, text: '₦ millions', color: '#64748b', font: chartFont } } } }
+        });
+        new Chart(document.getElementById('marginChart'), {
+            type: 'line',
+            data: {
+                labels: years,
+                datasets: [
+                    { label: 'Gross profit margin', data: [40, 35, 28], borderColor: '#2563eb', backgroundColor: '#2563eb', tension: 0.3, pointRadius: 4, pointHoverRadius: 6 },
+                    { label: 'Net profit margin', data: [15, 8.33, 2.67], borderColor: '#0891b2', backgroundColor: '#0891b2', tension: 0.3, pointRadius: 4, pointHoverRadius: 6 }
+                ]
+            },
+            options: { ...commonOptions, scales: { x: { ...axisStyle, grid: { display: false } }, y: { ...axisStyle, beginAtZero: true, max: 45, ticks: { ...axisStyle.ticks, callback: value => value + '%' } } } }
+        });
+        new Chart(document.getElementById('growthChart'), {
+            type: 'bar',
+            data: {
+                labels: ['2024 vs 2023', '2025 vs 2024'],
+                datasets: [
+                    { label: 'Sales growth', data: [20, 25], backgroundColor: '#2563eb', borderRadius: 6, maxBarThickness: 40 },
+                    { label: 'Cost of sales growth', data: [30, 38.46], backgroundColor: '#22d3ee', borderRadius: 6, maxBarThickness: 40 }
+                ]
+            },
+            options: { ...commonOptions, scales: { x: { ...axisStyle, grid: { display: false } }, y: { ...axisStyle, beginAtZero: true, ticks: { ...axisStyle.ticks, callback: value => value + '%' } } } }
+        });
+        new Chart(document.getElementById('opexChart'), {
+            type: 'line',
+            data: {
+                labels: years,
+                datasets: [{ label: 'Operating expenses (₦M)', data: [25, 32, 38], borderColor: '#2563eb', backgroundColor: 'rgba(34, 211, 238, 0.16)', fill: true, tension: 0.3, pointRadius: 4, pointHoverRadius: 6 }]
+            },
+            options: { ...commonOptions, scales: { x: { ...axisStyle, grid: { display: false } }, y: { ...axisStyle, beginAtZero: true, title: { display: true, text: '₦ millions', color: '#64748b', font: chartFont } } } }
+        });
+
+        const trackerKey = 'io-nig-profitability-action-tracker-v1';
+        const tracker = document.getElementById('actionTracker');
+        let savedChecks = [];
+        try {
+            savedChecks = JSON.parse(localStorage.getItem(trackerKey) || '[]');
+            if (!Array.isArray(savedChecks)) savedChecks = [];
+        } catch (error) {
+            console.warn('Action tracker progress could not be loaded from this browser.', error);
+        }
+        const checks = Array.from(tracker.querySelectorAll('.tracker-check'));
+        checks.forEach((checkbox, index) => {
+            checkbox.checked = savedChecks.includes(index);
+        });
+        function updateTracker() {
+            tracker.querySelectorAll('[data-phase]').forEach(phase => {
+                const phaseChecks = Array.from(phase.querySelectorAll('.tracker-check'));
+                const completed = phaseChecks.filter(checkbox => checkbox.checked).length;
+                phase.querySelector('.phase-progress').textContent = completed + ' / ' + phaseChecks.length;
+                phase.querySelector('.progress-bar').style.width = (completed / phaseChecks.length * 100) + '%';
+            });
+            try {
+                localStorage.setItem(trackerKey, JSON.stringify(checks.map((checkbox, index) => checkbox.checked ? index : null).filter(index => index !== null)));
+            } catch (error) {
+                console.warn('Action tracker progress could not be saved in this browser.', error);
+            }
+        }
+        checks.forEach(checkbox => checkbox.addEventListener('change', updateTracker));
+        updateTracker();
+    </script>
+    <script>
+        (() => {
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            const revealTargets = document.querySelectorAll(
+                '.case-study-hero__content, .case-study-hero__visual, main > div:first-child, main > section, .card-hover, .dashboard-card'
+            );
+
+            if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+                const revealObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (!entry.isIntersecting) return;
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    });
+                }, { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+
+                revealTargets.forEach(target => {
+                    target.classList.add('reveal-on-scroll');
+                    revealObserver.observe(target);
+                });
+            }
+
+            const navigationLinks = Array.from(document.querySelectorAll('nav a[href^="#"]'));
+            const sections = navigationLinks
+                .map(link => document.querySelector(link.getAttribute('href')))
+                .filter(Boolean);
+
+            if ('IntersectionObserver' in window && sections.length) {
+                const navigationObserver = new IntersectionObserver(entries => {
+                    const activeEntry = entries
+                        .filter(entry => entry.isIntersecting)
+                        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+                    if (!activeEntry) return;
+
+                    navigationLinks.forEach(link => {
+                        if (link.getAttribute('href') === `#${activeEntry.target.id}`) {
+                            link.setAttribute('aria-current', 'location');
+                        } else {
+                            link.removeAttribute('aria-current');
+                        }
+                    });
+                }, { rootMargin: '-18% 0px -68% 0px', threshold: [0, .2, .5] });
+                sections.forEach(section => navigationObserver.observe(section));
+            }
+
+            const heroCard = document.querySelector('.hero-chart-card');
+            const hero = document.querySelector('.case-study-hero');
+            if (!reducedMotion.matches && heroCard && hero) {
+                let parallaxFrame = 0;
+                const updateParallax = () => {
+                    if (parallaxFrame) return;
+                    parallaxFrame = window.requestAnimationFrame(() => {
+                        parallaxFrame = 0;
+                        const progress = Math.min(1, window.scrollY / Math.max(1, hero.offsetHeight));
+                        heroCard.style.setProperty('--hero-scroll-shift', `${progress * 16}px`);
+                    });
+                };
+                window.addEventListener('scroll', updateParallax, { passive: true });
+                updateParallax();
+            }
+
+            if (!reducedMotion.matches && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                document.querySelectorAll('.card-hover, .dashboard-card').forEach(card => {
+                    card.classList.add('premium-card');
+                    let frame = 0;
+                    let pointerX = 0;
+                    let pointerY = 0;
+
+                    card.addEventListener('pointermove', event => {
+                        const bounds = card.getBoundingClientRect();
+                        pointerX = (event.clientX - bounds.left) / bounds.width - .5;
+                        pointerY = (event.clientY - bounds.top) / bounds.height - .5;
+                        if (frame) return;
+                        frame = window.requestAnimationFrame(() => {
+                            card.style.setProperty('--tilt-x', `${pointerY * -2.2}deg`);
+                            card.style.setProperty('--tilt-y', `${pointerX * 2.2}deg`);
+                            frame = 0;
+                        });
+                    });
+
+                    card.addEventListener('pointerleave', () => {
+                        if (frame) window.cancelAnimationFrame(frame);
+                        frame = 0;
+                        card.style.setProperty('--tilt-x', '0deg');
+                        card.style.setProperty('--tilt-y', '0deg');
+                    });
+                });
+            }
+        })();
+    </script>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-gray-300 py-8 mt-12">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="text-lg font-medium text-white mb-2">Thank You for Listening</p>
+            <p class="text-sm mb-4">Prepared for Management Presentation & AI Assessment Panel</p>
+            <p class="text-xs text-gray-500">IO NIG. LTD. Case Study • Presented by Ijeoma Onyebuchi • 2025</p>
+            <p class="text-xs text-gray-600 mt-2">Illustrative financial data used for demonstration purposes only.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.botpress.cloud/webchat/v3.7/inject.js"></script>
+    <script src="https://files.bpcontent.cloud/2026/12/14/17/20261214171552-L35VAIFT.js" defer></script>
+</body>
+</html>
